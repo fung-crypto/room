@@ -47,7 +47,7 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
 (function () {
   var cards = [].slice.call(document.querySelectorAll('article[data-key]'));
 
-  // 每間房名旁邊：複製「物件名 房號」
+  // 每間房名下面：「我有興趣」→ 複製一句俾客貼給中介
   function copyText(t) {
     function old() {
       var a = document.createElement('textarea');
@@ -65,11 +65,13 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     var name = h.textContent.replace(/^\s*\d+\.\s*/, '').replace(/\s+/g, ' ').trim();
     var b = document.createElement('button');
     b.type = 'button';
-    b.textContent = '複製';
-    b.style.cssText = 'margin-left:10px;font-size:14px;padding:4px 14px;border:1px solid #2563eb;border-radius:8px;background:#fff;color:#2563eb;vertical-align:middle;cursor:pointer';
+    var label = '我對這間有興趣（按此複製，貼給中介）';
+    b.textContent = label;
+    b.style.cssText = 'display:block;margin:6px 0;font-size:15px;font-weight:700;padding:10px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer';
     b.addEventListener('click', function () {
-      function show(msg) { b.textContent = msg; setTimeout(function () { b.textContent = '複製'; }, 1500); }
-      copyText(name).then(function () { show('已複製 ✓'); }, function () { show('複製唔到'); });
+      function show(msg) { b.textContent = msg; setTimeout(function () { b.textContent = label; }, 4000); }
+      var msg = '我對這一間有興趣：' + name;
+      copyText(msg).then(function () { show('已複製 ✓ 請貼給你的中介'); }, function () { window.prompt('請長按複製，貼給中介', msg); });
     });
     h.appendChild(b);
   });
@@ -139,7 +141,7 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     '#flt .c input{margin-right:6px}' +
     '#flt .f{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:16px}' +
     '#flt button{font-size:15px;padding:8px 16px;border:0;border-radius:8px;background:#e2e8f0}' +
-    '.flt-hide{display:none!important}@media print{#flt{display:none}}';
+    '.flt-hide{display:none!important}@media print{#flt,article h3 button{display:none!important}}';
   document.head.appendChild(css);
 
   var box = document.createElement('div');
