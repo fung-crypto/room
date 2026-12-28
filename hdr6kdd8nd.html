@@ -46,6 +46,34 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
 <script id="flt-js">
 (function () {
   var cards = [].slice.call(document.querySelectorAll('article[data-key]'));
+
+  // 每間房名旁邊：複製「物件名 房號」
+  function copyText(t) {
+    function old() {
+      var a = document.createElement('textarea');
+      a.value = t; a.style.position = 'fixed'; a.style.opacity = '0';
+      document.body.appendChild(a); a.select();
+      var ok = document.execCommand('copy');
+      a.remove();
+      return ok ? Promise.resolve() : Promise.reject();
+    }
+    return navigator.clipboard ? navigator.clipboard.writeText(t).catch(old) : old();
+  }
+  cards.forEach(function (el) {
+    var h = el.querySelector('h3');
+    if (!h) return;
+    var name = h.textContent.replace(/^\s*\d+\.\s*/, '').replace(/\s+/g, ' ').trim();
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = '複製';
+    b.style.cssText = 'margin-left:10px;font-size:14px;padding:4px 14px;border:1px solid #2563eb;border-radius:8px;background:#fff;color:#2563eb;vertical-align:middle;cursor:pointer';
+    b.addEventListener('click', function () {
+      function show(msg) { b.textContent = msg; setTimeout(function () { b.textContent = '複製'; }, 1500); }
+      copyText(name).then(function () { show('已複製 ✓'); }, function () { show('複製唔到'); });
+    });
+    h.appendChild(b);
+  });
+
   if (cards.length < 2) return;
 
   var items = cards.map(function (el, i) {
