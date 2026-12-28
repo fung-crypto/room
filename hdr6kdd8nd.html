@@ -43,3 +43,146 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
 <div class="th"><span class="t plan none"></span><img class="t" src="https://property-images.itandi.co.jp/public/uploads/room/image_uri_3/33895515/6ad2d07d-9081-4706-8bb2-d617e6cf1178.jpg" onclick="big(this)" alt=""><img class="t" src="https://property-images.itandi.co.jp/public/images/01H5EBJNPAGZWCD0CB6ZT3G6EA.jpg" onclick="big(this)" alt=""><img class="t" src="https://property-images.itandi.co.jp/public/images/01H5EBJYSHP7538SHRZV4HQDNX.jpg" onclick="big(this)" alt=""></div></article>
 <h2>其他平台</h2><div class="box about"><b>いえらぶBB・ES-Square</b>：較傳統的平台，手續比較麻煩，常需致電查詢，外國人申請難度較高，成功率相對偏低。（本報告未收錄這兩個平台的物件）</div>
 <div id="lb"><img alt=""></div><script>function big(e){var l=document.getElementById("lb");l.firstChild.src=e.src;l.style.display="flex";l.onclick=function(){l.style.display="none"}}</script></html>
+<script id="flt-js">
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('article[data-key]'));
+  if (cards.length < 2) return;
+
+  var items = cards.map(function (el, i) {
+    var k = el.getAttribute('data-key').split('|');
+    var text = el.textContent;
+    var walks = (text.match(/徒歩\s*\d+/g) || []).map(function (m) { return +m.replace(/\D/g, ''); });
+    var layout = el.querySelector('.facts span');
+    var no = el.querySelector('h3');
+    return {
+      el: el, i: i, parent: el.parentNode, next: el.nextSibling,
+      rent: +k[k.length - 1], area: +k[k.length - 2],
+      layout: layout ? layout.textContent.trim() : '',
+      walk: walks.length ? Math.min.apply(null, walks) : 999,
+      shiki0: /敷金\s*0(?![\d.])/.test(text),
+      rei0: /礼金\s*0(?![\d.])/.test(text),
+      foreign: !!el.querySelector('.facts .fg'),
+      no: no ? parseInt(no.textContent, 10) : 0,
+      section: null
+    };
+  });
+
+  // 每個平台一段：標題、簡介、地圖、間數、卡
+  var sections = [];
+  [].slice.call(document.querySelectorAll('h2')).forEach(function (h2) {
+    var s = { nodes: [h2], items: [], marks: [], tables: [], count: null };
+    for (var n = h2.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) {
+      if (n.tagName === 'ARTICLE') continue;
+      if (n.tagName === 'SCRIPT' || n.id === 'lb') break;
+      if (n.matches('.top')) { s.marks = [].slice.call(n.querySelectorAll('.mk')); s.tables = [].slice.call(n.querySelectorAll('.box')); }
+      if (n.matches('h3.count')) { s.count = n; s.countText = n.textContent; }
+      if (n.matches('.about, .top, h3.count, p.addr')) s.nodes.push(n);
+    }
+    items.forEach(function (it) {
+      if (h2.compareDocumentPosition(it.el) & Node.DOCUMENT_POSITION_FOLLOWING) it.section = s;
+    });
+    sections.push(s);
+  });
+  items.forEach(function (it) { if (it.section) it.section.items.push(it); });
+  sections = sections.filter(function (s) { return s.items.length; });
+
+  function uniq(a) { return a.filter(function (v, i) { return v !== '' && a.indexOf(v) === i; }); }
+  function steps(values, step, up) {
+    return uniq(values.map(function (v) { return (up ? Math.ceil : Math.floor)(v / step) * step; })).sort(function (a, b) { return a - b; });
+  }
+  function select(id, label, values, fmt) {
+    return '<label>' + label + '<select id="' + id + '"><option value="">不限</option>' +
+      values.map(function (v) { return '<option value="' + v + '">' + fmt(v) + '</option>'; }).join('') + '</select></label>';
+  }
+  var man = function (v) { return v / 10000 + '万円'; };
+  var sqm = function (v) { return v + '㎡'; };
+  var rents = items.map(function (x) { return x.rent; });
+  var areas = items.map(function (x) { return x.area; });
+
+  var css = document.createElement('style');
+  css.textContent =
+    '#flt{background:#fff;border-radius:14px;padding:14px;margin:14px 0;border:2px solid #2563eb}' +
+    '#flt b.flt-h{display:block;font-size:17px;margin-bottom:8px}' +
+    '#flt .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}' +
+    '#flt label{display:block;font-size:13px;color:#475569}' +
+    '#flt select{display:block;width:100%;font-size:16px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff}' +
+    '#flt .c{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
+    '#flt .c label{font-size:15px;color:#0f172a;background:#eef2ff;border-radius:999px;padding:6px 12px}' +
+    '#flt .c input{margin-right:6px}' +
+    '#flt .f{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:16px}' +
+    '#flt button{font-size:15px;padding:8px 16px;border:0;border-radius:8px;background:#e2e8f0}' +
+    '.flt-hide{display:none!important}@media print{#flt{display:none}}';
+  document.head.appendChild(css);
+
+  var box = document.createElement('div');
+  box.id = 'flt';
+  box.innerHTML = '<b class="flt-h">自己篩選</b><div class="g">' +
+    select('f-rmin', '月租下限', steps(rents, 5000, false), man) +
+    select('f-rmax', '月租上限', steps(rents, 5000, true), man) +
+    select('f-amin', '面積下限', steps(areas, 1, false), sqm) +
+    select('f-amax', '面積上限', steps(areas, 1, true), sqm) +
+    select('f-walk', '車站步行', [5, 7, 10, 15], function (v) { return v + ' 分鐘內'; }) +
+    '<label>排序<select id="f-sort"><option value="">原本次序</option><option value="rent">租金由平至貴</option><option value="area">面積由大至細</option><option value="walk">離車站由近至遠</option></select></label>' +
+    '</div><div class="c">' +
+    uniq(items.map(function (x) { return x.layout; })).sort().map(function (l) {
+      return '<label><input type="checkbox" class="f-layout" value="' + l + '">' + l + '</label>';
+    }).join('') +
+    '<label><input type="checkbox" id="f-shiki">敷金 0</label>' +
+    '<label><input type="checkbox" id="f-rei">礼金 0</label>' +
+    '<label><input type="checkbox" id="f-fg">外國人可申請</label>' +
+    '</div><div class="f"><span id="f-n"></span><button type="button" id="f-reset">清除</button></div>';
+  var first = document.querySelector('h2');
+  first.parentNode.insertBefore(box, first);
+
+  function val(id) { var v = document.getElementById(id).value; return v === '' ? null : +v; }
+
+  function apply() {
+    var rmin = val('f-rmin'), rmax = val('f-rmax'), amin = val('f-amin'), amax = val('f-amax'), walk = val('f-walk');
+    var layouts = [].slice.call(box.querySelectorAll('.f-layout:checked')).map(function (c) { return c.value; });
+    var shiki = document.getElementById('f-shiki').checked;
+    var rei = document.getElementById('f-rei').checked;
+    var fg = document.getElementById('f-fg').checked;
+    var sort = document.getElementById('f-sort').value;
+    var total = 0;
+
+    items.forEach(function (x) {
+      x.show = (rmin === null || x.rent >= rmin) && (rmax === null || x.rent <= rmax) &&
+        (amin === null || x.area >= amin) && (amax === null || x.area <= amax) &&
+        (walk === null || x.walk <= walk) && (!layouts.length || layouts.indexOf(x.layout) >= 0) &&
+        (!shiki || x.shiki0) && (!rei || x.rei0) && (!fg || x.foreign);
+      x.el.classList.toggle('flt-hide', !x.show);
+      if (x.show) total++;
+    });
+
+    sections.forEach(function (s) {
+      var shown = s.items.filter(function (x) { return x.show; });
+      var filtered = shown.length !== s.items.length;
+      s.nodes.forEach(function (n) { n.classList.toggle('flt-hide', !shown.length); });
+      s.tables.forEach(function (t) { t.classList.toggle('flt-hide', filtered); });
+      s.marks.forEach(function (m) {
+        m.classList.toggle('flt-hide', !shown.some(function (x) { return x.no === parseInt(m.textContent, 10); }));
+      });
+      if (s.count) s.count.textContent = filtered ? '符合條件 ' + shown.length + ' 間' : s.countText;
+
+      var order = s.items.slice().sort(function (a, b) {
+        if (sort === 'rent') return a.rent - b.rent;
+        if (sort === 'area') return b.area - a.area;
+        if (sort === 'walk') return a.walk - b.walk;
+        return a.i - b.i;
+      });
+      var parent = s.items[0].parent, anchor = s.items[s.items.length - 1].next;
+      order.forEach(function (x) { parent.insertBefore(x.el, anchor); });
+    });
+
+    document.getElementById('f-n').textContent = total ? '符合 ' + total + ' 間（全部 ' + items.length + ' 間）' : '冇符合嘅房，試下放寬條件';
+  }
+
+  box.addEventListener('change', apply);
+  document.getElementById('f-reset').addEventListener('click', function () {
+    [].slice.call(box.querySelectorAll('select')).forEach(function (s) { s.value = ''; });
+    [].slice.call(box.querySelectorAll('input')).forEach(function (c) { c.checked = false; });
+    apply();
+  });
+  apply();
+})();
+</script>
