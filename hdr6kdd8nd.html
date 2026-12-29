@@ -46,8 +46,117 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
 <script id="flt-js">
 (function () {
   var cards = [].slice.call(document.querySelectorAll('article[data-key]'));
+  var first = document.querySelector('h2');
+  if (!cards.length || !first) return;
 
-  // 每間房名下面：「我有興趣」→ 複製一句俾客貼給中介
+  function h(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+  function all(root, sel) { return [].slice.call(root.querySelectorAll(sel)); }
+
+  var css = h('style');
+  css.textContent = [
+    '.f-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}',
+    '#flt{margin-top:32px;background:#eee;border-top:4px solid #6cb82d;border-radius:6px;overflow:auto;position:sticky;top:8px;max-height:calc(100vh - 16px)}',
+    '#flt .hd{display:block;width:100%;background:#505050;color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:12px 16px;border:0;text-align:left}',
+    '#flt .bd{padding:4px 16px 16px}',
+    '#flt h4{margin:16px 0 6px;font-size:14px}',
+    '#flt h4.sec{border-left:5px solid #6cb82d;padding-left:10px;font-size:15px}',
+    '#flt .rg{display:flex;align-items:center;gap:6px}',
+    '#flt .in{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #ccc;border-radius:6px;background:#fff;padding-right:8px}',
+    '#flt .in:focus-within{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}',
+    '#flt .in input{width:100%;min-width:0;font-size:16px;padding:8px;border:0;outline:0;background:transparent}',
+    '#flt .in i{font-style:normal;color:#666;font-size:12px;white-space:nowrap}',
+    '#flt label.ck{display:flex;align-items:center;gap:8px;font-size:14px;margin:8px 0;cursor:pointer}',
+    '#flt label.ck input{width:20px;height:20px;margin:0}',
+    '#flt label.off{color:#aaa}',
+    '#flt .two{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}',
+    '#flt select{width:100%;font-size:16px;padding:8px;border:1px solid #ccc;border-radius:6px;background:#fff}',
+    '#flt .ft{margin:14px -16px -16px;padding:12px 16px;border-top:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;font-weight:700}',
+    '#flt .ft button{font-size:14px;padding:6px 14px;border:1px solid #bbb;border-radius:6px;background:#fff}',
+
+    'article.sm{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:14px;border-radius:6px;border-bottom:3px solid #999}',
+    '.gal{min-width:0}',
+    '.view{position:relative;aspect-ratio:4/3;background:#f1f1f1;border-radius:6px;overflow:hidden;touch-action:pan-y}',
+    '.view img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}',
+    '.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;border:0;background:#0008;color:#fff;font-size:28px;cursor:pointer}',
+    '.nav.l{left:0;border-radius:0 8px 8px 0}.nav.r{right:0;border-radius:8px 0 0 8px}',
+    '.num{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:10px;padding:0 10px;font-size:12px}',
+    '.strip{display:flex;gap:4px;overflow-x:auto;margin-top:6px;scrollbar-width:thin}',
+    '.strip img{width:56px;height:44px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;cursor:pointer;box-sizing:border-box}',
+    '.strip img.on{border-color:#2563eb}',
+    '.info{min-width:0}',
+    'article.sm h3{font-size:18px;margin:0}',
+    '.ask{display:block;margin:6px 0 10px;font-family:inherit;font-size:15px;font-weight:700;padding:10px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}',
+    '.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border-top:1px dotted #bbb;border-bottom:1px dotted #bbb;padding:8px 0;font-size:13px}',
+    '.spec{display:grid;grid-template-columns:auto 1.4fr 1fr 1fr;margin-top:10px;border-bottom:1px solid #ddd;text-align:center;font-size:13px}',
+    '.spec>b{background:#eee;font-weight:400;color:#555;font-size:12px;padding:3px 4px}',
+    '.spec>div{padding:8px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center}',
+    '.spec .rent{color:#e60033;font-size:21px;font-weight:700}',
+    '.spec img{width:64px;height:64px;object-fit:contain;cursor:zoom-in}',
+    '.tags{margin-top:10px}',
+    '.tags span{display:inline-block;border:1px solid #ccc;border-radius:4px;padding:0 8px;margin:2px 4px 2px 0;font-size:12px}',
+    '.tags span.fg{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}',
+
+    '#zoom{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:20;touch-action:pan-y}',
+    '#zoom img{max-width:100vw;max-height:90vh}',
+    '#zoom .x{position:absolute;top:10px;right:14px;background:none;border:0;color:#fff;font-size:34px;cursor:pointer}',
+    '.flt-hide{display:none!important}',
+
+    '@media screen and (max-width:900px){.f-wrap{display:flex;flex-direction:column-reverse;gap:0;align-items:stretch}' +
+    '#flt{position:static;margin-top:14px;max-height:none;overflow:visible}#flt .bd{display:none}#flt.open .bd{display:block}' +
+    '#flt .hd::after{content:"▼";float:right}#flt.open .hd::after{content:"▲"}article.sm{grid-template-columns:minmax(0,1fr)}}',
+    '@media print{#flt,.ask,.nav,.num,.strip,#zoom{display:none!important}.f-wrap{display:block}article.sm{grid-template-columns:200px minmax(0,1fr)}}'
+  ].join('');
+  document.head.appendChild(css);
+
+  // 版面：左邊內容、右邊篩選欄
+  var wrap = h('div', 'f-wrap'), main = h('div', 'f-main'), side = h('aside');
+  side.id = 'flt';
+  first.parentNode.insertBefore(wrap, first);
+  while (wrap.nextSibling && !(wrap.nextSibling.nodeType === 1 && (wrap.nextSibling.tagName === 'SCRIPT' || wrap.nextSibling.id === 'lb'))) {
+    main.appendChild(wrap.nextSibling);
+  }
+  wrap.appendChild(main);
+  wrap.appendChild(side);
+
+  // 放大睇相（左右切換）
+  var zoom = h('div', '', '<img alt=""><button type="button" class="nav l">‹</button><button type="button" class="nav r">›</button><button type="button" class="x">×</button><span class="num"></span>');
+  zoom.id = 'zoom';
+  document.body.appendChild(zoom);
+  var zList = [], zAt = 0, zSync = null;
+  function zShow(i) {
+    zAt = (i + zList.length) % zList.length;
+    zoom.querySelector('img').src = zList[zAt];
+    zoom.querySelector('.num').textContent = (zAt + 1) + ' / ' + zList.length;
+    if (zSync) zSync(zAt);
+  }
+  function zClose() { zoom.style.display = 'none'; }
+  function swipe(el, step) {
+    var x = null;
+    el.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (x === null) return;
+      var d = e.changedTouches[0].clientX - x;
+      x = null;
+      if (Math.abs(d) > 40) step(d < 0 ? 1 : -1);
+    });
+  }
+  zoom.querySelector('.l').onclick = function () { zShow(zAt - 1); };
+  zoom.querySelector('.r').onclick = function () { zShow(zAt + 1); };
+  zoom.querySelector('.x').onclick = zClose;
+  zoom.addEventListener('click', function (e) { if (e.target === zoom) zClose(); });
+  swipe(zoom, function (d) { zShow(zAt + d); });
+  document.addEventListener('keydown', function (e) {
+    if (zoom.style.display !== 'flex') return;
+    if (e.key === 'Escape') zClose();
+    if (e.key === 'ArrowLeft') zShow(zAt - 1);
+    if (e.key === 'ArrowRight') zShow(zAt + 1);
+  });
+
   function copyText(t) {
     function old() {
       var a = document.createElement('textarea');
@@ -59,115 +168,187 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     }
     return navigator.clipboard ? navigator.clipboard.writeText(t).catch(old) : old();
   }
-  cards.forEach(function (el) {
-    var h = el.querySelector('h3');
-    if (!h) return;
-    var name = h.textContent.replace(/^\s*\d+\.\s*/, '').replace(/\s+/g, ' ').trim();
-    var b = document.createElement('button');
-    b.type = 'button';
-    var label = '我對這間有興趣（按此複製，貼給中介）';
-    b.textContent = label;
-    b.style.cssText = 'display:block;margin:6px 0;font-size:15px;font-weight:700;padding:10px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer';
-    b.addEventListener('click', function () {
-      function show(msg) { b.textContent = msg; setTimeout(function () { b.textContent = label; }, 4000); }
-      var msg = '我對這一間有興趣：' + name;
-      copyText(msg).then(function () { show('已複製 ✓ 請貼給你的中介'); }, function () { window.prompt('請長按複製，貼給中介', msg); });
-    });
-    h.appendChild(b);
-  });
 
-  if (cards.length < 2) return;
-
-  var items = cards.map(function (el, i) {
-    var k = el.getAttribute('data-key').split('|');
+  // 讀出每間房嘅資料
+  function read(el, i) {
     var text = el.textContent;
-    function num(re) { var m = text.match(re); return m ? +m[1] : null; }
-    var walks = (text.match(/徒歩\s*\d+/g) || []).map(function (m) { return +m.replace(/\D/g, ''); });
-    var layout = el.querySelector('.facts span');
-    var no = el.querySelector('h3');
+    function m(re) { var r = text.match(re); return r ? r[1] : null; }
+    function n(re) { var r = m(re); return r === null ? null : parseFloat(r.replace(/,/g, '')); }
+    var k = el.getAttribute('data-key').split('|');
+    var title = el.querySelector('h3');
+    var small = title.querySelector('small');
+    var facts = all(el, '.facts span').map(function (s) { return s.textContent.trim(); });
+    var floorM = facts.join(' ').match(/(\d+)階(?!建)/);
+    var age = n(/築\s*(\d+)\s*年/);
+    var built = n(/(\d{4})年築/);
+    if (age === null && built !== null) age = new Date().getFullYear() - built;
+    var addr = all(el, 'p.addr');
+    var walks = (text.match(/徒歩\s*\d+/g) || []).map(function (w) { return +w.replace(/\D/g, ''); });
+    var plan = el.querySelector('img.plan');
+    var photos = all(el, 'img').filter(function (im) { return im !== plan; }).map(function (im) { return im.getAttribute('src'); });
+    if (plan) photos.push(plan.getAttribute('src'));
+    photos = photos.filter(function (s, j) { return s && photos.indexOf(s) === j; });
+    var price = el.querySelector('.price');
     return {
-      el: el, i: i, parent: el.parentNode, next: el.nextSibling,
+      el: el, i: i,
       rent: +k[k.length - 1], area: +k[k.length - 2],
-      layout: layout ? layout.textContent.trim() : '',
-      walk: walks.length ? Math.min.apply(null, walks) : 999,
+      layout: facts[0] || '',
+      walk: walks.length ? Math.min.apply(null, walks) : null,
+      dist: n(/直線\s*([\d.]+)\s*km/),
+      init: n(/初期費用\s*約\s*([\d.]+)\s*万/),
+      age: age,
+      floor: floorM ? +floorM[1] : null,
       shiki0: /敷金\s*0(?![\d.])/.test(text),
       rei0: /礼金\s*0(?![\d.])/.test(text),
       foreign: !!el.querySelector('.facts .fg'),
-      dist: num(/直線\s*([\d.]+)\s*km/),
-      init: num(/初期費用\s*約\s*([\d.]+)\s*万/),
-      age: num(/築\s*(\d+)\s*年/) !== null ? num(/築\s*(\d+)\s*年/) : (num(/(\d{4})年築/) !== null ? new Date().getFullYear() - num(/(\d{4})年築/) : null),
-      floor: (function () { var f = [].map.call(el.querySelectorAll('.facts span'), function (p) { return p.textContent; }).join(' ').match(/(\d+)階(?!建)/); return f ? +f[1] : null; })(),
-      no: no ? parseInt(no.textContent, 10) : 0,
-      section: null
+      no: parseInt(title.textContent, 10) || 0,
+      name: title.textContent.replace(/^\s*\d+\.\s*/, '').replace(/\s+/g, ' ').trim(),
+      titleHtml: title.firstChild.textContent + (small ? ' <small>' + small.textContent + '</small>' : ''),
+      address: addr[0] ? addr[0].innerHTML : '',
+      stations: addr[1] ? addr[1].innerHTML : '',
+      priceText: price ? price.textContent.trim() : '',
+      shiki: m(/敷金\s*([^\s　]+)/), rei: m(/礼金\s*((?:[\d.,]+(?:万)?円?|相談|－|-))/),
+      facts: facts,
+      plan: plan ? plan.getAttribute('src') : null,
+      photos: photos
     };
-  });
+  }
+
+  // 用 SUUMO 式版面重新砌每張卡
+  function build(x) {
+    var el = x.el;
+    el.innerHTML = '';
+    el.classList.add('sm');
+    el.classList.remove('nophoto');
+
+    var gal = h('div', 'gal'), view = h('div', 'view'), strip = h('div', 'strip');
+    var at = 0;
+    var img = h('img'), num = h('span', 'num');
+    img.alt = x.name;
+    function show(i) {
+      at = (i + x.photos.length) % x.photos.length;
+      img.src = x.photos[at];
+      num.textContent = (at + 1) + ' / ' + x.photos.length;
+      all(strip, 'img').forEach(function (t, j) { t.classList.toggle('on', j === at); });
+      var on = strip.children[at];
+      if (on) strip.scrollLeft = on.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + 28;
+    }
+    function open(i) { zList = x.photos; zSync = show; zoom.style.display = 'flex'; zShow(i); }
+    if (x.photos.length) {
+      view.appendChild(img);
+      img.onclick = function () { open(at); };
+      if (x.photos.length > 1) {
+        var l = h('button', 'nav l', '‹'), r = h('button', 'nav r', '›');
+        l.type = r.type = 'button';
+        l.setAttribute('aria-label', '上一張');
+        r.setAttribute('aria-label', '下一張');
+        l.onclick = function () { show(at - 1); };
+        r.onclick = function () { show(at + 1); };
+        view.appendChild(l); view.appendChild(r); view.appendChild(num);
+        swipe(view, function (d) { show(at + d); });
+        x.photos.forEach(function (src, j) {
+          var t = h('img');
+          t.src = src; t.loading = 'lazy'; t.alt = '';
+          t.onclick = function () { show(j); };
+          strip.appendChild(t);
+        });
+      }
+    }
+    gal.appendChild(view); gal.appendChild(strip);
+
+    var money = x.priceText.match(/^(.*?円).*?租\s*(.*?円)\s*＋\s*管理費\s*([^）)]+)/);
+    var rentHtml = money
+      ? '<span class="rent">' + money[1] + '</span><small>租 ' + money[2] + '＋管理費 ' + money[3] + '</small>'
+      : '<span class="rent">' + x.priceText + '</span>';
+    var floorText = x.facts.filter(function (f) { return /階/.test(f); })[0] || '';
+    var builtText = x.facts.filter(function (f) { return /築/.test(f); })[0] || '';
+    var tags = x.facts.filter(function (f, j) { return j > 1 && f !== floorText && f !== builtText; });
+
+    var info = h('div', 'info',
+      '<h3>' + x.titleHtml + '</h3>' +
+      '<div class="meta"><div>' + x.address + '<br>' + [builtText, floorText].filter(Boolean).join('・') + '</div><div>' + x.stations + '</div></div>' +
+      '<div class="spec"><b>間取圖</b><b>賃料／管理費</b><b>敷金／礼金</b><b>間取り／面積</b>' +
+      '<div class="pl">' + (x.plan ? '' : '－') + '</div><div>' + rentHtml + '</div>' +
+      '<div><span>敷 ' + (x.shiki || '－') + '</span><span>礼 ' + (x.rei || '－') + '</span>' + (x.init !== null ? '<small>初期約 ' + x.init + '万円</small>' : '') + '</div>' +
+      '<div><span>' + x.layout + '</span><span>' + x.area + '㎡</span></div></div>' +
+      '<div class="tags">' + tags.map(function (t) { return '<span' + (t === '外國人可申請' ? ' class="fg"' : '') + '>' + t + '</span>'; }).join('') + '</div>');
+    if (x.plan) {
+      var p = h('img');
+      p.src = x.plan; p.alt = '間取圖';
+      p.onclick = function () { open(x.photos.indexOf(x.plan)); };
+      info.querySelector('.pl').appendChild(p);
+    }
+
+    // 房名下面嘅藍色掣（用戶指定保持原樣）
+    var label = '我對這間有興趣（按此複製，貼給中介）';
+    var ask = h('button', 'ask', label);
+    ask.type = 'button';
+    ask.onclick = function () {
+      var msg = '我對這一間有興趣：' + x.name;
+      copyText(msg).then(function () {
+        ask.textContent = '已複製 ✓ 請貼給你的中介';
+        setTimeout(function () { ask.textContent = label; }, 4000);
+      }, function () { window.prompt('請長按複製，貼給中介', msg); });
+    };
+    info.insertBefore(ask, info.querySelector('.meta'));
+
+    el.appendChild(gal); el.appendChild(info);
+    if (x.photos.length) show(0);
+  }
+
+  var items = cards.map(read);
+  items.forEach(build);
 
   // 每個平台一段：標題、簡介、地圖、間數、卡
   var sections = [];
-  [].slice.call(document.querySelectorAll('h2')).forEach(function (h2) {
+  all(main, 'h2').forEach(function (h2) {
     var s = { nodes: [h2], items: [], marks: [], tables: [], count: null };
+    function take(n) { items.forEach(function (x) { if (x.el === n) s.items.push(x); }); }
     for (var n = h2.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) {
-      if (n.tagName === 'ARTICLE') continue;
-      if (n.tagName === 'SCRIPT' || n.id === 'lb') break;
-      if (n.matches('.top')) { s.marks = [].slice.call(n.querySelectorAll('.mk')); s.tables = [].slice.call(n.querySelectorAll('.box')); }
+      if (n.tagName === 'ARTICLE') { take(n); continue; }
+      if (n.matches('.top')) { s.marks = all(n, '.mk'); s.tables = all(n, '.box'); }
       if (n.matches('h3.count')) { s.count = n; s.countText = n.textContent; }
       if (n.matches('.about, .top, h3.count, p.addr')) s.nodes.push(n);
     }
-    items.forEach(function (it) {
-      if (h2.compareDocumentPosition(it.el) & Node.DOCUMENT_POSITION_FOLLOWING) it.section = s;
-    });
-    sections.push(s);
+    if (s.items.length) {
+      s.parent = s.items[0].el.parentNode;
+      s.anchor = s.items[s.items.length - 1].el.nextSibling;
+      sections.push(s);
+    }
   });
-  items.forEach(function (it) { if (it.section) it.section.items.push(it); });
-  sections = sections.filter(function (s) { return s.items.length; });
 
-  function uniq(a) { return a.filter(function (v, i) { return v !== '' && a.indexOf(v) === i; }); }
-  function field(id, label, unit) {
-    return '<label>' + label + '<span class="in"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" placeholder="不限"><i>' + unit + '</i></span></label>';
+  // 篩選欄
+  function input(id, unit, hint) {
+    return '<span class="in"><input type="text" inputmode="decimal" autocomplete="off" id="' + id + '" placeholder="' + hint + '"><i>' + unit + '</i></span>';
   }
+  function range(title, a, b, unit) {
+    return '<h4>' + title + '</h4><div class="rg">' + input(a, unit, '下限') + '～' + input(b, unit, '上限') + '</div>';
+  }
+  function one(title, id, unit) { return '<h4>' + title + '</h4><div class="rg">' + input(id, unit, '不限') + '</div>'; }
+  function check(id, label) { return '<label class="ck"><input type="checkbox" id="' + id + '">' + label + '</label>'; }
 
-  var css = document.createElement('style');
-  css.textContent =
-    '#flt{background:#fff;border-radius:14px;padding:14px;margin:14px 0;border:2px solid #2563eb}' +
-    '#flt b.flt-h{display:block;font-size:17px;margin-bottom:8px}' +
-    '#flt .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}' +
-    '#flt label{display:block;font-size:13px;color:#475569}' +
-    '#flt select{display:block;width:100%;font-size:16px;padding:8px;border-radius:8px;border:1px solid #cbd5e1;background:#fff}' +
-    '#flt .in{display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding-right:8px}' +
-    '#flt .in:focus-within{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}' +
-    '#flt .in input{flex:1;min-width:0;width:100%;font-size:16px;padding:8px;border:0;outline:0;background:transparent}' +
-    '#flt .in i{font-style:normal;color:#64748b;white-space:nowrap}' +
-    '#flt .c{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
-    '#flt .c label{font-size:15px;color:#0f172a;background:#eef2ff;border-radius:999px;padding:6px 12px}' +
-    '#flt .c input{margin-right:6px}' +
-    '#flt .f{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:16px}' +
-    '#flt button{font-size:15px;padding:8px 16px;border:0;border-radius:8px;background:#e2e8f0}' +
-    '.flt-hide{display:none!important}@media print{#flt,article h3 button{display:none!important}}';
-  document.head.appendChild(css);
+  var types = ['1R', '1K', '1DK', '1LDK', '2K', '2DK', '2LDK', '3K', '3DK', '3LDK'];
+  items.forEach(function (x) { if (x.layout && types.indexOf(x.layout) < 0) types.push(x.layout); });
+  var typeHtml = types.map(function (t) {
+    var n = items.filter(function (x) { return x.layout === t; }).length;
+    return '<label class="ck' + (n ? '' : ' off') + '"><input type="checkbox" class="f-layout" value="' + t + '"' + (n ? '' : ' disabled') + '>' + t + ' (' + n + ')</label>';
+  }).join('');
 
-  var box = document.createElement('div');
-  box.id = 'flt';
-  box.innerHTML = '<b class="flt-h">自己篩選（可直接打數字，留空＝不限）</b><div class="g">' +
-    field('f-rmin', '月租下限', '万円') +
-    field('f-rmax', '月租上限', '万円') +
-    field('f-amin', '面積最少', '㎡') +
-    field('f-amax', '面積最多', '㎡') +
-    field('f-dist', '距離目的地', 'km 內') +
-    field('f-walk', '車站步行', '分內') +
-    field('f-age', '築年數', '年內') +
-    field('f-floor', '樓層', '樓以上') +
-    field('f-init', '初期費用上限', '万円') +
-    '<label>排序<select id="f-sort"><option value="">原本次序</option><option value="rent">租金由平至貴</option><option value="area">面積由大至細</option><option value="walk">離車站由近至遠</option></select></label>' +
-    '</div><div class="c">' +
-    uniq(items.map(function (x) { return x.layout; })).sort().map(function (l) {
-      return '<label><input type="checkbox" class="f-layout" value="' + l + '">' + l + '</label>';
-    }).join('') +
-    '<label><input type="checkbox" id="f-shiki">敷金 0</label>' +
-    '<label><input type="checkbox" id="f-rei">礼金 0</label>' +
-    '<label><input type="checkbox" id="f-fg">外國人可申請</label>' +
-    '</div><div class="f"><span id="f-n"></span><button type="button" id="f-reset">清除</button></div>';
-  var first = document.querySelector('h2');
-  first.parentNode.insertBefore(box, first);
+  side.innerHTML = '<button type="button" class="hd">篩選條件</button><div class="bd">' +
+    '<h4 class="sec">絞り込み條件</h4>' +
+    range('賃料（含管理費）', 'f-rmin', 'f-rmax', '万円') +
+    check('f-rei', '礼金 0') + check('f-shiki', '敷金 0') + check('f-fg', '外國人可申請') +
+    '<h4>間取り</h4><div class="two">' + typeHtml + '</div>' +
+    range('專有面積', 'f-amin', 'f-amax', '㎡') +
+    one('車站步行', 'f-walk', '分內') +
+    one('築年數', 'f-age', '年內') +
+    one('樓層', 'f-floor', '樓以上') +
+    one('距離目的地', 'f-dist', 'km 內') +
+    one('初期費用上限', 'f-init', '万円') +
+    '<h4>排序</h4><select id="f-sort"><option value="">原本次序</option><option value="rent">租金由平至貴</option><option value="area">面積由大至細</option><option value="walk">離車站由近至遠</option></select>' +
+    '<div class="ft"><span id="f-n"></span><button type="button" id="f-reset">清除</button></div></div>';
+  var head = side.querySelector('.hd');
+  head.onclick = function () { side.classList.toggle('open'); };
 
   function val(id) {
     var v = document.getElementById(id).value;
@@ -175,26 +356,22 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     v = parseFloat(v.replace(/[^0-9.]/g, ''));
     return isNaN(v) ? null : v;
   }
+  function min(id, value) { var l = val(id); return l === null || (value !== null && value >= l); }
+  function max(id, value) { var l = val(id); return l === null || (value !== null && value <= l); }
+  function on(id) { return document.getElementById(id).checked; }
 
   function apply() {
-    var rmin = val('f-rmin'), rmax = val('f-rmax'), amin = val('f-amin'), amax = val('f-amax'), walk = val('f-walk');
-    var dist = val('f-dist'), age = val('f-age'), floor = val('f-floor'), init = val('f-init');
-    if (rmin !== null) rmin *= 10000;
-    if (rmax !== null) rmax *= 10000;
-    var layouts = [].slice.call(box.querySelectorAll('.f-layout:checked')).map(function (c) { return c.value; });
-    var shiki = document.getElementById('f-shiki').checked;
-    var rei = document.getElementById('f-rei').checked;
-    var fg = document.getElementById('f-fg').checked;
+    var layouts = all(side, '.f-layout:checked').map(function (c) { return c.value; });
     var sort = document.getElementById('f-sort').value;
     var total = 0;
 
     items.forEach(function (x) {
-      x.show = (rmin === null || x.rent >= rmin) && (rmax === null || x.rent <= rmax) &&
-        (amin === null || x.area >= amin) && (amax === null || x.area <= amax) &&
-        (walk === null || x.walk <= walk) &&
-        (dist === null || (x.dist !== null && x.dist <= dist)) && (age === null || (x.age !== null && x.age <= age)) &&
-        (floor === null || (x.floor !== null && x.floor >= floor)) && (init === null || (x.init !== null && x.init <= init)) && (!layouts.length || layouts.indexOf(x.layout) >= 0) &&
-        (!shiki || x.shiki0) && (!rei || x.rei0) && (!fg || x.foreign);
+      x.show = min('f-rmin', x.rent / 10000) && max('f-rmax', x.rent / 10000) &&
+        min('f-amin', x.area) && max('f-amax', x.area) &&
+        max('f-walk', x.walk) && max('f-age', x.age) && min('f-floor', x.floor) &&
+        max('f-dist', x.dist) && max('f-init', x.init) &&
+        (!layouts.length || layouts.indexOf(x.layout) >= 0) &&
+        (!on('f-shiki') || x.shiki0) && (!on('f-rei') || x.rei0) && (!on('f-fg') || x.foreign);
       x.el.classList.toggle('flt-hide', !x.show);
       if (x.show) total++;
     });
@@ -204,30 +381,27 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
       var filtered = shown.length !== s.items.length;
       s.nodes.forEach(function (n) { n.classList.toggle('flt-hide', !shown.length); });
       s.tables.forEach(function (t) { t.classList.toggle('flt-hide', filtered); });
-      s.marks.forEach(function (m) {
-        m.classList.toggle('flt-hide', !shown.some(function (x) { return x.no === parseInt(m.textContent, 10); }));
+      s.marks.forEach(function (mk) {
+        mk.classList.toggle('flt-hide', !shown.some(function (x) { return x.no === parseInt(mk.textContent, 10); }));
       });
       if (s.count) s.count.textContent = filtered ? '符合條件 ' + shown.length + ' 間' : s.countText;
-
-      var order = s.items.slice().sort(function (a, b) {
+      s.items.slice().sort(function (a, b) {
         if (sort === 'rent') return a.rent - b.rent;
         if (sort === 'area') return b.area - a.area;
         if (sort === 'walk') return a.walk - b.walk;
         return a.i - b.i;
-      });
-      var parent = s.items[0].parent, anchor = s.items[s.items.length - 1].next;
-      order.forEach(function (x) { parent.insertBefore(x.el, anchor); });
+      }).forEach(function (x) { s.parent.insertBefore(x.el, s.anchor); });
     });
 
-    document.getElementById('f-n').textContent = total ? '符合 ' + total + ' 間（全部 ' + items.length + ' 間）' : '冇符合嘅房，試下放寬條件';
+    document.getElementById('f-n').textContent = total ? '符合 ' + total + ' / ' + items.length + ' 間' : '冇符合，試下放寬';
+    head.textContent = '篩選條件（' + total + ' 間）';
   }
 
-  box.addEventListener('change', apply);
-  box.addEventListener('input', apply);
+  side.addEventListener('change', apply);
+  side.addEventListener('input', apply);
   document.getElementById('f-reset').addEventListener('click', function () {
-    [].slice.call(box.querySelectorAll('select')).forEach(function (s) { s.value = ''; });
-    [].slice.call(box.querySelectorAll('input[type=text]')).forEach(function (t) { t.value = ''; });
-    [].slice.call(box.querySelectorAll('input')).forEach(function (c) { c.checked = false; });
+    all(side, 'select, input[type=text]').forEach(function (e) { e.value = ''; });
+    all(side, 'input[type=checkbox]').forEach(function (c) { c.checked = false; });
     apply();
   });
   apply();
