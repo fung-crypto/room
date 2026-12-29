@@ -59,14 +59,14 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
 
   var css = h('style');
   css.textContent = [
-    '.f-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}',
-    '#flt{margin-top:32px;background:#eee;border-top:4px solid #6cb82d;border-radius:6px;overflow:auto;position:sticky;top:8px;max-height:calc(100vh - 16px)}',
-    '#flt .hd{display:block;width:100%;background:#505050;color:#fff;font-family:inherit;font-size:17px;font-weight:700;padding:12px 16px;border:0;text-align:left}',
+    '.price{color:#2563eb!important}article{border-radius:14px}#flt input[type=checkbox]{accent-color:#2563eb}',
+    '.f-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}',
+    '#flt{margin-top:32px;background:#fff;border-radius:14px;overflow:hidden}',
+    '#flt .hd{display:block;width:100%;background:none;color:#0f172a;font-family:inherit;font-size:17px;font-weight:700;padding:14px 16px 4px;border:0;text-align:left}',
     '#flt .bd{padding:4px 16px 16px}',
-    '#flt h4{margin:16px 0 6px;font-size:14px}',
-    '#flt h4.sec{border-left:5px solid #6cb82d;padding-left:10px;font-size:15px}',
+    '#flt h4{margin:14px 0 6px;font-size:13px;color:#475569}',
     '#flt .rg{display:flex;align-items:center;gap:6px}',
-    '#flt .in{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #ccc;border-radius:6px;background:#fff;padding-right:8px}',
+    '#flt .in{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding-right:8px}',
     '#flt .in:focus-within{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb55}',
     '#flt .in input{width:100%;min-width:0;font-size:16px;padding:8px;border:0;outline:0;background:transparent}',
     '#flt .in i{font-style:normal;color:#666;font-size:12px;white-space:nowrap}',
@@ -74,32 +74,23 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     '#flt label.ck input{width:20px;height:20px;margin:0}',
     '#flt label.off{color:#aaa}',
     '#flt .two{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}',
-    '#flt select{width:100%;font-size:16px;padding:8px;border:1px solid #ccc;border-radius:6px;background:#fff}',
+    '#flt select{width:100%;font-size:16px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}',
     '#flt .ft{margin:14px -16px -16px;padding:12px 16px;border-top:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;font-weight:700}',
     '#flt .ft button{font-size:14px;padding:6px 14px;border:1px solid #bbb;border-radius:6px;background:#fff}',
 
-    'article.sm{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:14px;border-radius:6px;border-bottom:3px solid #999}',
+    'article.sm{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding:12px}',
     '.gal{min-width:0}',
     '.view{position:relative;aspect-ratio:4/3;background:#f1f1f1;border-radius:6px;overflow:hidden;touch-action:pan-y}',
     '.view img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}',
-    '.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;border:0;background:#0008;color:#fff;font-size:28px;cursor:pointer}',
-    '.nav.l{left:0;border-radius:0 8px 8px 0}.nav.r{right:0;border-radius:8px 0 0 8px}',
+    '.nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:#fffd;color:#2563eb;font-size:26px;cursor:pointer}',
+    '.nav{border-radius:50%}.nav.l{left:8px}.nav.r{right:8px}',
     '.num{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:10px;padding:0 10px;font-size:12px}',
-    '.strip{display:flex;gap:4px;overflow-x:auto;margin-top:6px;scrollbar-width:thin}',
+    '.strip{display:flex;gap:4px;overflow-x:auto;margin-top:6px;scrollbar-width:none}',
     '.strip img{width:56px;height:44px;flex:none;object-fit:cover;border-radius:4px;border:2px solid transparent;cursor:pointer;box-sizing:border-box}',
     '.strip img.on{border-color:#2563eb}',
     '.info{min-width:0}',
-    'article.sm h3{font-size:18px;margin:0}',
     '.ask{display:block;margin:6px 0 10px;font-family:inherit;font-size:15px;font-weight:700;padding:10px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}',
-    '.meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border-top:1px dotted #bbb;border-bottom:1px dotted #bbb;padding:8px 0;font-size:13px}',
-    '.spec{display:grid;grid-template-columns:auto 1.4fr 1fr 1fr;margin-top:10px;border-bottom:1px solid #ddd;text-align:center;font-size:13px}',
-    '.spec>b{background:#eee;font-weight:400;color:#555;font-size:12px;padding:3px 4px}',
-    '.spec>div{padding:8px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center}',
-    '.spec .rent{color:#e60033;font-size:21px;font-weight:700}',
-    '.spec img{width:64px;height:64px;object-fit:contain;cursor:zoom-in}',
-    '.tags{margin-top:10px}',
-    '.tags span{display:inline-block;border:1px solid #ccc;border-radius:4px;padding:0 8px;margin:2px 4px 2px 0;font-size:12px}',
-    '.tags span.fg{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}',
+    'article.sm h3{margin:0}.info p{margin:4px 0}',
 
     '#zoom{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:20;touch-action:pan-y}',
     '#zoom img{max-width:100vw;max-height:90vh}',
@@ -209,6 +200,11 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
       priceText: price ? price.textContent.trim() : '',
       shiki: m(/敷金\s*([^\s　]+)/), rei: m(/礼金\s*((?:[\d.,]+(?:万)?円?|相談|－|-))/),
       facts: facts,
+      body: (function () {
+        var box = price ? price.parentNode : null, out = '';
+        for (var n = price; n && n.parentNode === box; n = n.nextElementSibling) out += n.outerHTML;
+        return out;
+      })(),
       plan: plan ? plan.getAttribute('src') : null,
       photos: photos
     };
@@ -256,28 +252,10 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     }
     gal.appendChild(view); gal.appendChild(strip);
 
-    var money = x.priceText.match(/^(.*?円).*?租\s*(.*?円)\s*＋\s*管理費\s*([^）)]+)/);
-    var rentHtml = money
-      ? '<span class="rent">' + money[1] + '</span><small>租 ' + money[2] + '＋管理費 ' + money[3] + '</small>'
-      : '<span class="rent">' + x.priceText + '</span>';
-    var floorText = x.facts.filter(function (f) { return /階/.test(f); })[0] || '';
-    var builtText = x.facts.filter(function (f) { return /築/.test(f); })[0] || '';
-    var tags = x.facts.filter(function (f, j) { return j > 1 && f !== floorText && f !== builtText; });
-
     var info = h('div', 'info',
       '<h3>' + x.titleHtml + '</h3>' +
-      '<div class="meta"><div>' + x.address + '<br>' + [builtText, floorText].filter(Boolean).join('・') + '</div><div>' + x.stations + '</div></div>' +
-      '<div class="spec"><b>間取圖</b><b>賃料／管理費</b><b>敷金／礼金</b><b>間取り／面積</b>' +
-      '<div class="pl">' + (x.plan ? '' : '－') + '</div><div>' + rentHtml + '</div>' +
-      '<div><span>敷 ' + (x.shiki || '－') + '</span><span>礼 ' + (x.rei || '－') + '</span>' + (x.init !== null ? '<small>初期約 ' + x.init + '万円</small>' : '') + '</div>' +
-      '<div><span>' + x.layout + '</span><span>' + x.area + '㎡</span></div></div>' +
-      '<div class="tags">' + tags.map(function (t) { return '<span' + (t === '外國人可申請' ? ' class="fg"' : '') + '>' + t + '</span>'; }).join('') + '</div>');
-    if (x.plan) {
-      var p = h('img');
-      p.src = x.plan; p.alt = '間取圖';
-      p.onclick = function () { open(x.photos.indexOf(x.plan)); };
-      info.querySelector('.pl').appendChild(p);
-    }
+      '<p class="addr">' + x.address + '</p><p class="addr">' + x.stations + '</p>' +
+      x.body);
 
     // 房名下面嘅藍色掣（用戶指定保持原樣）
     var label = '我對這間有興趣（按此複製，貼給中介）';
@@ -290,7 +268,7 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
         setTimeout(function () { ask.textContent = label; }, 4000);
       }, function () { window.prompt('請長按複製，貼給中介', msg); });
     };
-    info.insertBefore(ask, info.querySelector('.meta'));
+    info.insertBefore(ask, info.querySelector('p.addr'));
 
     el.appendChild(gal); el.appendChild(info);
     if (x.photos.length) show(0);
@@ -335,8 +313,7 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
   }).join('');
 
   side.innerHTML = '<button type="button" class="hd">篩選條件</button><div class="bd">' +
-    '<h4 class="sec">絞り込み條件</h4>' +
-    range('賃料（含管理費）', 'f-rmin', 'f-rmax', '万円') +
+        range('賃料（含管理費）', 'f-rmin', 'f-rmax', '万円') +
     check('f-rei', '礼金 0') + check('f-shiki', '敷金 0') + check('f-fg', '外國人可申請') +
     '<h4>間取り</h4><div class="two">' + typeHtml + '</div>' +
     range('專有面積', 'f-amin', 'f-amax', '㎡') +
