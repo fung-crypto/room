@@ -62,9 +62,9 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     '.price{color:#2563eb!important}article{border-radius:14px}#flt input[type=checkbox]{accent-color:#2563eb}',
     'body{max-width:none!important}.f-main{min-width:0}',
     '.f-wrap{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;align-items:start}',
-    '#flt{margin-top:32px;background:#fff;border-radius:14px;overflow:hidden}',
+    '#flt{margin-top:32px;background:#fff;border-radius:14px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;scrollbar-width:thin;z-index:5}',
     '#flt .hd{display:block;width:100%;background:none;color:#0f172a;font-family:inherit;font-size:17px;font-weight:700;padding:14px 12px 4px;border:0;text-align:left}',
-    '#flt .bd{padding:4px 12px 16px}#flt .ft{flex-wrap:wrap;gap:8px}#flt .rg{gap:4px}',
+    '#flt .bd{padding:4px 12px 16px}#flt .ft{position:sticky;bottom:-16px;flex-wrap:wrap;gap:8px}#flt .rg{gap:4px}',
     '#flt h4{margin:14px 0 6px;font-size:13px;color:#475569}',
     '#flt .rg{display:flex;align-items:center;gap:6px}',
     '#flt .in{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:6px;background:#fff;padding-right:5px}',
@@ -99,7 +99,7 @@ article img{cursor:zoom-in}.main{width:220px;height:200px;object-fit:cover;borde
     '.flt-hide{display:none!important}',
 
     '@media screen and (max-width:900px){.f-wrap{display:flex;flex-direction:column-reverse;gap:0;align-items:stretch}' +
-    '#flt{position:static;margin-top:14px;max-height:none;overflow:visible}#flt .bd{display:none}#flt.open .bd{display:block}' +
+    '#flt{position:sticky;top:0;margin-top:14px;max-height:none;overflow:visible;box-shadow:0 2px 8px #0f172a26}#flt.open .bd{max-height:70vh;overflow-y:auto}#flt .bd{display:none}#flt.open .bd{display:block}' +
     '#flt .hd::after{content:"▼";float:right}#flt.open .hd::after{content:"▲"}article.sm{grid-template-columns:minmax(0,1fr)}}',
     '@media print{#flt,.ask,.nav,.num,.strip,#zoom{display:none!important}.f-wrap{display:block}article.sm{grid-template-columns:200px minmax(0,1fr)}}'
   ].join('');
